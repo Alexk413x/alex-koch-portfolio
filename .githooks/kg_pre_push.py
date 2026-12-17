@@ -755,6 +755,15 @@ def acknowledged(backlog: list[str]) -> bool:
     return ack.isdigit() and int(ack) == len(backlog)
 
 
+def blocks_on(refs: list[tuple[str, str, str, str]]) -> bool:
+    """Stale files block a push to main or master, and only warn on any other branch."""
+    if refs:
+        targets = [remote for _lr, local, remote, _rs in refs if not _is_zero(local)]
+    else:
+        targets = [_git("symbolic-ref", "--quiet", "HEAD").strip()]
+    return any(not t or t in ("refs/heads/main", "refs/heads/master") for t in targets)
+
+
 def main() -> int:
     """Run the check. Returns 1 only for an unacknowledged backlog.
 
@@ -815,7 +824,10 @@ def _run() -> int:
     split = repo_staleness(graph, root, revs)
     touched = {_rel_to_root(rel, root) for _status, rel in changed}
     backlog = [p for p in split.stale if p not in touched]
-    blocked = bool(backlog) and not acknowledged(backlog)
+    unacknowledged = bool(backlog) and not acknowledged(backlog)
+    blocked = unacknowledged and blocks_on(refs)
+    if unacknowledged and not blocked:
+        sys.stderr.write("[codebase-kg] Warning only: this push does not target main. Refresh the graph before the work merges.\n")
 
     if any(findings):
         _emit(findings, graph_rel, blocked=blocked)
