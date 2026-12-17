@@ -85,7 +85,7 @@ cache disabled, or serve with `Cache-Control: no-store`.
 
 ## Deploying
 
-`.github/workflows/pages.yml` deploys the repo root to GitHub Pages on every push to `main`. It uses a workflow
+`.github/workflows/pages.yml` deploys the repo root to GitHub Pages. A merge does not deploy: release with `gh workflow run pages.yml --ref main`, then verify the live site. It uses a workflow
 rather than the built-in branch deploy because the branch deploy wedged in `queued` for hours with no runner
 assigned. **The workflow strips the tooling** — `bench.py`, `site-url.py`, `maproom.py`, `test`, `.githooks`,
 `knowledge`, `.claude`, `CLAUDE.md`, `AGENTS.md` — from the artifact before upload. A branch deploy would not, and would

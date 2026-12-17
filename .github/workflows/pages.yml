@@ -12,9 +12,6 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
-  # So a stuck or missed deploy can be re-fired from the Actions tab without an empty commit.
   workflow_dispatch:
 
 permissions:
